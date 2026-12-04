@@ -151,7 +151,6 @@ textarea:focus {
         rgba(0, 0, 0, 0.25);
 }
 
-/* Caixa da logo do IFC com o mesmo tamanho da logo de sustentabilidade */
 .logo-ifc-box {
     width: 110px;
     height: 110px;
@@ -169,7 +168,6 @@ textarea:focus {
     margin-left: 0;
 }
 
-/* A imagem recebe zoom para eliminar visualmente o excesso de espaço branco */
 .logo-ifc {
     width: 130px;
     height: 130px;

@@ -16,9 +16,10 @@ class EcopontoRepository:
                 latitude,
                 longitude,
                 imagem,
-                descricao
+                descricao,
+                status_validacao
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             ecoponto.nome,
             ecoponto.endereco,
@@ -27,7 +28,8 @@ class EcopontoRepository:
             ecoponto.latitude,
             ecoponto.longitude,
             ecoponto.imagem,
-            ecoponto.descricao
+            ecoponto.descricao,
+            ecoponto.status_validacao
         ))
 
         conexao.commit()
@@ -52,7 +54,8 @@ class EcopontoRepository:
                 latitude,
                 longitude,
                 imagem,
-                descricao
+                descricao,
+                status_validacao
             FROM ecoponto
             ORDER BY id DESC
         """)
@@ -71,7 +74,8 @@ class EcopontoRepository:
                 latitude=registro["latitude"],
                 longitude=registro["longitude"],
                 imagem=registro["imagem"],
-                descricao=registro["descricao"]
+                descricao=registro["descricao"],
+                status_validacao=registro["status_validacao"]
             )
 
             ecopontos.append(ecoponto)
@@ -94,7 +98,8 @@ class EcopontoRepository:
                 latitude,
                 longitude,
                 imagem,
-                descricao
+                descricao,
+                status_validacao
             FROM ecoponto
             WHERE id = ?
         """, (id,))
@@ -115,7 +120,8 @@ class EcopontoRepository:
             latitude=registro["latitude"],
             longitude=registro["longitude"],
             imagem=registro["imagem"],
-            descricao=registro["descricao"]
+            descricao=registro["descricao"],
+            status_validacao=registro["status_validacao"]
         )
 
     def atualizar(self, ecoponto):
@@ -132,7 +138,8 @@ class EcopontoRepository:
                 latitude = ?,
                 longitude = ?,
                 imagem = ?,
-                descricao = ?
+                descricao = ?,
+                status_validacao = ?
             WHERE id = ?
         """, (
             ecoponto.nome,
@@ -143,6 +150,7 @@ class EcopontoRepository:
             ecoponto.longitude,
             ecoponto.imagem,
             ecoponto.descricao,
+            ecoponto.status_validacao,
             ecoponto.id
         ))
 
@@ -150,6 +158,31 @@ class EcopontoRepository:
         conexao.close()
 
         return ecoponto
+
+    def atualizar_status_validacao(
+        self,
+        id,
+        status_validacao
+    ):
+        conexao = conectar()
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+            UPDATE ecoponto
+            SET status_validacao = ?
+            WHERE id = ?
+        """, (
+            status_validacao,
+            id
+        ))
+
+        conexao.commit()
+
+        quantidade_atualizada = cursor.rowcount
+
+        conexao.close()
+
+        return quantidade_atualizada > 0
 
     def excluir(self, id):
         conexao = conectar()

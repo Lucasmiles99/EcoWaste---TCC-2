@@ -1,9 +1,7 @@
 import sqlite3
 
 def conectar():
-    """
-    Cria e retorna uma conexão com o banco de dados SQLite do EcoWaste.
-    """
+    """Cria e retorna uma conexão com o banco de dados SQLite do EcoWaste."""
 
     conexao = sqlite3.connect(
         "database/ecowaste.db"
@@ -70,7 +68,8 @@ def criar_tabelas():
             latitude REAL,
             longitude REAL,
             imagem TEXT,
-            descricao TEXT
+            descricao TEXT,
+            status_validacao TEXT NOT NULL DEFAULT 'Pendente'
         )
     """)
 
@@ -94,6 +93,18 @@ def criar_tabelas():
         cursor.execute("""
             ALTER TABLE ecoponto
             ADD COLUMN longitude REAL
+        """)
+
+    if not coluna_existe(
+        conexao,
+        "ecoponto",
+        "status_validacao"
+    ):
+
+        cursor.execute("""
+            ALTER TABLE ecoponto
+            ADD COLUMN status_validacao TEXT
+            NOT NULL DEFAULT 'Pendente'
         """)
 
     cursor.execute("""

@@ -1156,6 +1156,116 @@ def detalhes_checklist(
         ]
     )
 
+@app.route(
+    "/ecopontos/<int:id>/validar",
+    methods=["POST"]
+)
+def validar_ecoponto(id):
+
+    try:
+
+        ecoponto_service.validar_ecoponto(
+            id
+        )
+
+    except ValueError as erro:
+
+        return str(erro), 400
+
+    return redirect(
+        url_for(
+            "detalhes_ecoponto",
+            id=id
+        )
+    )
+
+@app.route("/dashboard")
+def dashboard():
+
+    municipios = checklist_service.listar_municipios()
+    perguntas = checklist_service.listar_perguntas()
+
+    total_respostas = 0
+    municipios_com_respostas = 0
+    total_previsto = len(municipios) * len(perguntas)
+
+    for municipio in municipios:
+        resultado = checklist_service.obter_checklist_municipio(
+            municipio.id
+        )
+
+        if resultado is not None:
+            respondidas = resultado["total_respondidas"]
+            total_respostas += respondidas
+
+            if respondidas > 0:
+                municipios_com_respostas += 1
+
+    percentual = (
+        total_respostas / total_previsto * 100
+        if total_previsto else 0
+    )
+
+    percentual_participacao = (
+        municipios_com_respostas / len(municipios) * 100
+        if municipios else 0
+    )
+
+    ecopontos = ecoponto_service.listar()
+
+    cidades_com_ecopontos = set()
+
+    for ecoponto in ecopontos:
+        if ecoponto.status_validacao == "Validado":
+            if ecoponto.cidade:
+                cidades_com_ecopontos.add(
+                    ecoponto.cidade.strip().casefold()
+                )
+
+    nomes_municipios = {
+        municipio.nome.strip().casefold()
+        for municipio in municipios
+    }
+
+    cidades_com_ecopontos = (
+        cidades_com_ecopontos.intersection(
+            nomes_municipios
+        )
+    )
+
+    total_com_ecopontos = len(cidades_com_ecopontos)
+
+    total_sem_ecopontos = 0
+
+    total_nao_informados = (
+        len(municipios)
+        - total_com_ecopontos
+        - total_sem_ecopontos
+    )
+
+    dashboard_dados = {
+        "municipios": len(municipios),
+        "perguntas": len(perguntas),
+        "respostas": total_respostas,
+        "percentual": round(percentual, 2),
+        "total_previsto": total_previsto,
+        "municipios_com_respostas": municipios_com_respostas,
+        "municipios_sem_respostas": len(municipios) - municipios_com_respostas,
+        "percentual_participacao": round(percentual_participacao, 2)
+    }
+
+    ecopontos_dados = {
+        "com_ecopontos": total_com_ecopontos,
+        "sem_ecopontos": total_sem_ecopontos,
+        "nao_informados": total_nao_informados
+    }
+
+    return render_template(
+        "dashboard/index.html",
+        dashboard_dados=dashboard_dados,
+        ecopontos_dados=ecopontos_dados
+    )
+
 if __name__ == "__main__":
 
     app.run(

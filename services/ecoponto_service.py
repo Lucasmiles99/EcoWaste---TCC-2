@@ -34,6 +34,11 @@ class EcopontoService:
         "Witmarsum"
     }
 
+    STATUS_VALIDACAO_PERMITIDOS = {
+        "Pendente",
+        "Validado"
+    }
+
     def __init__(self):
         self.repository = EcopontoRepository()
 
@@ -110,6 +115,17 @@ class EcopontoService:
 
         return longitude
 
+    def validar_status_validacao(
+        self,
+        status_validacao
+    ):
+        if status_validacao not in self.STATUS_VALIDACAO_PERMITIDOS:
+            raise ValueError(
+                "Status de validação inválido."
+            )
+
+        return status_validacao
+
     def cadastrar(
         self,
         nome,
@@ -151,7 +167,8 @@ class EcopontoService:
             latitude=latitude_validada,
             longitude=longitude_validada,
             imagem=imagem.strip(),
-            descricao=descricao.strip()
+            descricao=descricao.strip(),
+            status_validacao="Pendente"
         )
 
         return self.repository.salvar(ecoponto)
@@ -220,6 +237,43 @@ class EcopontoService:
         ecoponto.descricao = descricao.strip()
 
         return self.repository.atualizar(ecoponto)
+
+    def atualizar_status_validacao(
+        self,
+        id,
+        status_validacao
+    ):
+        ecoponto = self.repository.buscar_por_id(id)
+
+        if ecoponto is None:
+            raise ValueError(
+                "Ecoponto não encontrado."
+            )
+
+        status_validacao = self.validar_status_validacao(
+            status_validacao
+        )
+
+        atualizado = (
+            self.repository
+            .atualizar_status_validacao(
+                id,
+                status_validacao
+            )
+        )
+
+        if not atualizado:
+            raise ValueError(
+                "Não foi possível atualizar o status do Ecoponto."
+            )
+
+        return self.repository.buscar_por_id(id)
+
+    def validar_ecoponto(self, id):
+        return self.atualizar_status_validacao(
+            id,
+            "Validado"
+        )
 
     def excluir(self, id):
         ecoponto = self.repository.buscar_por_id(id)

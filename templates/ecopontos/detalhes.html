@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="pt-BR">
 
 <head>
@@ -97,6 +98,26 @@
 
                     <strong>Endereço:</strong>
                     {{ ecoponto.endereco }}
+
+                </p>
+
+                <p>
+
+                    <strong>Status de validação:</strong>
+
+                    {% if ecoponto.status_validacao == "Validado" %}
+
+                    <span class="badge bg-success">
+                        Validado
+                    </span>
+
+                    {% else %}
+
+                    <span class="badge bg-warning text-dark">
+                        Pendente
+                    </span>
+
+                    {% endif %}
 
                 </p>
 
@@ -303,6 +324,29 @@
                 <div
                     class="d-flex gap-2 flex-wrap mt-4"
                 >
+
+                    {% if ecoponto.status_validacao != "Validado" %}
+
+                    <form
+                        action="{{
+                            url_for(
+                                'validar_ecoponto',
+                                id=ecoponto.id
+                            )
+                        }}"
+                        method="POST"
+                    >
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            Validar Ecoponto
+                        </button>
+
+                    </form>
+
+                    {% endif %}
 
                     <a
                         href="{{

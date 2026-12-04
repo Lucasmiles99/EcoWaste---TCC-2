@@ -1,10 +1,24 @@
+# Ambiente virtual Python
 .venv/
 __pycache__/
 *.pyc
 .env
 
+# Banco de dados SQLite
 database/ecowaste.db
+database/ecowaste.db-*
 
+# Backups do banco de dados
+database/backups/
+
+# Exportacoes e testes
+exports/
+
+# Backups do Power BI
+powerbi/*Backup*.pbix
+
+# Arquivos enviados pelo usuario
 static/uploads/
 
+# Configuracoes do VSCode
 .vscode/

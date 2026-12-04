@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard Ambiental - EcoWaste</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
+</head>
+
+<body>
+
+    <header class="ecowaste-header">
+
+        <div class="container-fluid">
+
+            <div class="row align-items-center w-100">
+
+                <div class="col-4 text-start">
+
+                    <div class="logo-ifc-box">
+
+                        <img
+                            src="{{ url_for('static', filename='img/logo-ifc.png') }}"
+                            alt="Instituto Federal Catarinense - Campus Rio do Sul"
+                            class="logo-ifc"
+                        >
+
+                    </div>
+
+                </div>
+
+                <div class="col-4 text-center">
+
+                    <h1 class="ecowaste-title">
+
+                        <span class="eco">Eco</span><span class="waste">Waste</span>
+
+                    </h1>
+
+                </div>
+
+                <div class="col-4 text-end">
+
+                    <img
+                        src="{{ url_for('static', filename='img/logo-sustentabilidade.png') }}"
+                        alt="Sustentabilidade"
+                        class="logo-sustentabilidade"
+                    >
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    {% set imagens_municipios = {
+        'Agrolândia': 'agrolandia.jpg',
+        'Agronômica': 'agronomica.jpg',
+        'Atalanta': 'atalanta.jpg',
+        'Aurora': 'aurora.jpg',
+        'Braço do Trombudo': 'braco-do-trombudo.jpg',
+        'Chapadão do Lageado': 'chapadao-do-lageado.jpg',
+        'Dona Emma': 'dona-emma.jpg',
+        'Ibirama': 'ibirama.jpg',
+        'Imbuia': 'imbuia.jpg',
+        'Ituporanga': 'ituporanga.jpg',
+        'José Boiteux': 'jose-boiteux.jpg',
+        'Laurentino': 'laurentino.jpg',
+        'Lontras': 'lontras.jpg',
+        'Mirim Doce': 'mirim-doce.jpg',
+        'Petrolândia': 'petrolandia.jpg',
+        'Pouso Redondo': 'pouso-redondo.jpg',
+        'Presidente Getúlio': 'presidente-getulio.jpg',
+        'Presidente Nereu': 'presidente-nereu.jpg',
+        'Rio do Campo': 'rio-do-campo.jpg',
+        'Rio do Oeste': 'rio-do-oeste.jpg',
+        'Rio do Sul': 'rio-do-sul.jpg',
+        'Salete': 'salete.jpg',
+        'Santa Terezinha': 'santa-terezinha.jpg',
+        'Taió': 'taio.jpg',
+        'Trombudo Central': 'trombudo-central.jpg',
+        'Vidal Ramos': 'vidal-ramos.jpg',
+        'Vitor Meireles': 'vitor-meireles.jpg',
+        'Witmarsum': 'witmarsum.jpg'
+    } %}
+
+    {% set dados = dashboard_dados | default({}, true) %}
+
+    {% set total_municipios = dados.get('municipios', 0) %}
+    {% set total_perguntas = dados.get('perguntas', 0) %}
+    {% set total_respostas = dados.get('respostas', 0) %}
+    {% set total_previsto = dados.get('total_previsto', 0) %}
+    {% set percentual = dados.get('percentual', 0) %}
+
+    {% set municipios_com_respostas = dados.get('municipios_com_respostas', 0) %}
+    {% set municipios_sem_respostas = dados.get('municipios_sem_respostas', 0) %}
+    {% set percentual_participacao = dados.get('percentual_participacao', 0) %}
+
+    {% set percentual_seguro = [0, [percentual | float, 100] | min] | max %}
+
+    {% set participacao_segura = [0, [percentual_participacao | float, 100] | min] | max %}
+
+    {% set dados_ecopontos = ecopontos_dados | default({
+        'com_ecopontos': 0,
+        'sem_ecopontos': 0,
+        'nao_informados': total_municipios
+    }, true) %}
+
+    {% set total_com_ecopontos = dados_ecopontos.get('com_ecopontos', 0) %}
+    {% set total_sem_ecopontos = dados_ecopontos.get('sem_ecopontos', 0) %}
+    {% set total_nao_informados = dados_ecopontos.get('nao_informados', 0) %}
+
+    <main class="container py-4 dashboard">
+
+        <!-- CABEÇALHO DO DASHBOARD -->
+
+        <div class="dashboard-topo">
+
+            <div>
+
+                <h2>Dashboard Ambiental</h2>
+
+                <p>
+                    Acompanhamento das informações ambientais
+                    registradas no EcoWaste.
+                </p>
+
+            </div>
+
+            <a
+                href="{{ url_for('inicio') }}"
+                class="btn btn-outline-secondary btn-sm"
+            >
+                Voltar ao início
+            </a>
+
+        </div>
+
+        <!-- INDICADORES GERAIS -->
+
+        <section class="dashboard-secao">
+
+            <div class="dashboard-titulo">
+
+                <h3>Indicadores gerais</h3>
+
+                <p>
+                    Resumo dos registros disponíveis no sistema.
+                </p>
+
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-6 col-xl-3">
+
+                    <div class="indicador">
+
+                        <p>Municípios cadastrados</p>
+
+                        <strong>
+                            {{ total_municipios }}
+                        </strong>
+
+                        <span>
+                            Municípios do Alto Vale do Itajaí
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <div class="indicador">
+
+                        <p>Municípios com respostas</p>
+
+                        <strong>
+                            {{ municipios_com_respostas }}
+                        </strong>
+
+                        <span>
+                            {{ municipios_sem_respostas }}
+                            municípios sem respostas registradas
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <div class="indicador">
+
+                        <p>Respostas preenchidas</p>
+
+                        <strong>
+                            {{ total_respostas }}
+                        </strong>
+
+                        <span>
+                            De {{ total_previsto }} perguntas previstas
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <div class="indicador">
+
+                        <p>Participação municipal</p>
+
+                        <strong>
+                            {{ "%.2f" | format(participacao_segura) | replace(".", ",") }}%
+                        </strong>
+
+                        <span>
+                            Municípios com pelo menos uma resposta registrada
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ACOMPANHAMENTO DO CHECKLIST AMBIENTAL -->
+
+        <section class="dashboard-secao">
+
+            <div class="dashboard-titulo">
+
+                <h3>Acompanhamento do Checklist Ambiental</h3>
+
+                <p>
+                    Acompanhamento regional das respostas
+                    registradas no sistema.
+                </p>
+
+            </div>
+
+            <div class="row g-3">
+
+                <!-- PREENCHIMENTO DO CHECKLIST -->
+
+                <div class="col-lg-7">
+
+                    <div class="dashboard-painel h-100">
+
+                        <h3>Preenchimento do checklist</h3>
+
+                        <p class="texto-secundario">
+
+                            Preenchimento das {{ total_perguntas }}
+                            perguntas previstas por município.
+
+                        </p>
+
+                        <div class="progresso-dados">
+
+                            <span>Respostas preenchidas</span>
+
+                            <strong>
+
+                                {{ "%.2f" | format(percentual_seguro) | replace(".", ",") }}%
+
+                            </strong>
+
+                        </div>
+
+                        <progress
+                            class="barra-progresso"
+                            value="{{ percentual_seguro }}"
+                            max="100"
+                        >
+
+                            {{ percentual_seguro }}%
+
+                        </progress>
+
+                        <p class="texto-secundario progresso-resumo">
+
+                            {{ total_respostas }} de {{ total_previsto }}
+                            perguntas preenchidas na região.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- COBERTURA MUNICIPAL -->
+
+                <div class="col-lg-5">
+
+                    <div class="dashboard-painel h-100">
+
+                        <h3>Cobertura municipal</h3>
+
+                        <p class="texto-secundario">
+
+                            Municípios com pelo menos uma
+                            resposta registrada no EcoWaste.
+
+                        </p>
+
+                        <div class="progresso-dados">
+
+                            <span>
+                                Municípios participantes no sistema
+                            </span>
+
+                            <strong>
+
+                                {{ "%.2f" | format(participacao_segura) | replace(".", ",") }}%
+
+                            </strong>
+
+                        </div>
+
+                        <progress
+                            class="barra-progresso"
+                            value="{{ participacao_segura }}"
+                            max="100"
+                        >
+
+                            {{ participacao_segura }}%
+
+                        </progress>
+
+                        <p class="texto-secundario progresso-resumo">
+
+                            {{ municipios_com_respostas }} de
+                            {{ total_municipios }} municípios.
+
+                        </p>
+
+                        <!-- MUNICÍPIOS EM DESTAQUE -->
+
+                        <div class="municipios-destaque">
+
+                            <h4>
+                                Municípios participantes — exemplos
+                            </h4>
+
+                            <div class="grade-municipios-destaque">
+
+                                {% for nome in [
+                                    'Rio do Sul',
+                                    'Agrolândia',
+                                    'Imbuia',
+                                    'Salete'
+                                ] %}
+
+                                    <div class="municipio-item">
+
+                                        <img
+                                            src="{{ url_for('static', filename='img/municipios/' + imagens_municipios[nome]) }}"
+                                            alt="Emblema de {{ nome }}"
+                                            loading="lazy"
+                                        >
+
+                                        <span>
+                                            {{ nome }}
+                                        </span>
+
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+
+                        <a
+                            href="{{ url_for('listar_checklist') }}"
+                            class="btn btn-success btn-sm mt-3"
+                        >
+
+                            Consultar Checklist Ambiental
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SITUAÇÃO DOS ECOPONTOS -->
+
+        <section class="dashboard-secao">
+
+            <div class="dashboard-titulo">
+
+                <h3>Situação dos Ecopontos</h3>
+
+                <p>
+
+                    Distribuição dos municípios conforme os
+                    ecopontos cadastrados e validados no EcoWaste.
+
+                </p>
+
+            </div>
+
+            <div class="dashboard-painel">
+
+                <div class="row align-items-center g-4">
+
+                    <!-- GRÁFICO DE PIZZA -->
+
+                    <div class="col-lg-7">
+
+                        <div class="grafico-ecopontos">
+
+                            <canvas
+                                id="graficoEcopontos"
+                                role="img"
+                                aria-label="Gráfico de pizza da situação dos ecopontos"
+                                data-valores='{{ dados_ecopontos | tojson }}'
+                            ></canvas>
+
+                        </div>
+
+                    </div>
+
+                    <!-- RESUMO DOS ECOPONTOS -->
+
+                    <div class="col-lg-5">
+
+                        <div class="resumo-ecopontos">
+
+                            <h4>Resumo dos municípios</h4>
+
+                            <div class="ecopontos-resumo-item">
+
+                                <span class="ecopontos-cor com-ecopontos"></span>
+
+                                <span>
+                                    Com ecopontos validados
+                                </span>
+
+                                <strong>
+                                    {{ total_com_ecopontos }}
+                                </strong>
+
+                            </div>
+
+                            <div class="ecopontos-resumo-item">
+
+                                <span class="ecopontos-cor sem-ecopontos"></span>
+
+                                <span>
+                                    Sem ecopontos (não apurado)
+                                </span>
+
+                                <strong>—</strong>
+
+                            </div>
+
+                            <div class="ecopontos-resumo-item">
+
+                                <span class="ecopontos-cor nao-informados"></span>
+
+                                <span>
+                                    Sem ecoponto validado no cadastro
+                                </span>
+
+                                <strong>
+                                    {{ total_nao_informados }}
+                                </strong>
+
+                            </div>
+
+                            <div class="ecopontos-total">
+
+                                <span>Total de municípios</span>
+
+                                <strong>
+                                    {{ total_municipios }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- OBSERVAÇÃO SOBRE OS DADOS -->
+
+                <p class="observacao-dados">
+
+                    Os indicadores desta seção consideram os ecopontos
+                    cadastrados e validados no sistema;
+                    a ausência de registros não significa que o município
+                    não possua ecopontos; as informações coletadas por
+                    meio do Checklist Ambiental ainda não integram
+                    este gráfico.
+
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- MUNICÍPIOS DO ALTO VALE DO ITAJAÍ -->
+
+        <section class="dashboard-secao">
+
+            <div class="dashboard-titulo">
+
+                <h3>Municípios do Alto Vale do Itajaí</h3>
+
+                <p>
+
+                    Municípios considerados no Checklist Ambiental,
+                    organizados em ordem alfabética.
+
+                </p>
+
+            </div>
+
+            <div class="dashboard-painel">
+
+                <div class="grade-municipios">
+
+                    {% for nome, imagem in imagens_municipios.items() %}
+
+                        <div class="municipio-item">
+
+                            <img
+                                src="{{ url_for('static', filename='img/municipios/' + imagem) }}"
+                                alt="Brasão de {{ nome }}"
+                                loading="lazy"
+                            >
+
+                            <span>
+                                {{ nome }}
+                            </span>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="municipios-rodape">
+
+                    <p>
+
+                        Consulte os municípios para visualizar
+                        seus respectivos checklists ambientais.
+
+                    </p>
+
+                    <a
+                        href="{{ url_for('listar_checklist') }}"
+                        class="btn btn-success btn-sm"
+                    >
+
+                        Ver municípios
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    ></script>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"
+    ></script>
+
+    <script
+        src="{{ url_for('static', filename='js/dashboard.js') }}"
+    ></script>
+
+</body>
+
+</html>

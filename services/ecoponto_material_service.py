@@ -5,7 +5,6 @@ from repositories.ecoponto_material_repository import (
 from repositories.ecoponto_repository import EcopontoRepository
 from repositories.material_repository import MaterialRepository
 
-
 class EcopontoMaterialService:
 
     def __init__(self):

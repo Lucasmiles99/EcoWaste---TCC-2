@@ -10,6 +10,7 @@ class Ecoponto:
         longitude=None,
         imagem="",
         descricao="",
+        status_validacao="Pendente",
         id=None
     ):
         self.id = id
@@ -21,6 +22,7 @@ class Ecoponto:
         self.longitude = longitude
         self.imagem = imagem
         self.descricao = descricao
+        self.status_validacao = status_validacao
 
     def __str__(self):
         return self.nome
