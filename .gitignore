@@ -4,8 +4,7 @@ __pycache__/
 *.pyc
 .env
 
-# Banco de dados SQLite
-database/ecowaste.db
+# Arquivos auxiliares do banco SQLite
 database/ecowaste.db-*
 
 # Backups do banco de dados
